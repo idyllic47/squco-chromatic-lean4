@@ -1,0 +1,5 @@
+name = "SqucoChromatic"
+defaultTargets = ["SqucoChromatic"]
+
+[[lean_lib]]
+name = "SqucoChromatic"

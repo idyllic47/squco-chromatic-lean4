@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\F}{\mathbb{F}}
+\newtheorem{theorem}{Theorem}
+\title{Chromatic Number Bounds, Projective Singer Constructions, and Spectral Obstructions for Square-Complementary Graphs}
+\author{idyllic47}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A finite simple graph $G$ is square-complementary (squco) if its graph square $G^2$ is isomorphic to its complement $\overline{G}$. Question~30 of the 2024 Barbados graph theory workshop asks whether the chromatic number $\chi(G)$ of every squco graph is bounded above by a universal constant. Using a projective Singer cycle secant construction in $\mathrm{PG}(2,67)$ over $\F_{67}^3$, we prove in Lean~4.36.0 that a $300{,}763$-vertex $2046$-regular squco graph satisfies $\chi(G)=\omega(G)=67$, raising the certified universal lower bound to $67$ (and $1009$-, $8353$-vertex cyclotomic subgroup graphs with spectral certificates give $\chi \ge 9$ and $\chi \ge 14$). On the structural and algebraic obstruction side, we formalize a general multi-coset spectral lower bound $d^2 \le (\chi-1)^2 m(q-d)$ over $\F_q$, a fixed-index quartic impossibility $q > e^4$, an all-index single-coset impossibility over $\F_{2^r}$, domination-number bounds $\chi(G)\le\gamma(G)$, pair-cover volume bounds $n(d+1)^k \le n^k$, equi-fiber rigidity $\chi(G)=\chi(H)$, and spanning-antichain monotonicity.
+\end{abstract}
+
+\section{The chromatic bound problem and basic invariants}
+A permutation $p$ of $V(G)$ witnesses square-complementarity (\id{IsSquco}) when $p(x)p(y)\in E(G)$ if and only if $d_G(x,y) > 2$ (\id{squco_iff_dist_ge_three}, \id{FarMap}). Transferring cliques along $p$ shows that $\omega(G)$ equals the $2$-packing number $\rho_2(G)$ (\id{clique_iff_packing}), while $\alpha(G)=\omega(G^2)$ (\id{square_clique_iff_independent_image}). Disjointness of closed neighborhoods in any $2$-packing yields $k(d+1)\le n$ for minimum degree $d$ (\id{twoPacking_degree_bound}, \id{clique_closedNeighborhood_bound}). Expanding each vertex of an $n$-vertex squco graph into an independent set of size $r\ge 1$ preserves both square-complementarity and chromatic number (\id{lex_independent_squco}, \id{lex_independent_colorable}), while any strict spanning subgraph of a squco graph cannot itself be squco (\id{squco_spanning_antichain}). Moreover, every squco graph satisfies $\chi(G)\le \gamma(G)$ (\id{colorable_of_dominating_centers}), where $\gamma(G)$ is the closed-neighborhood domination number.
+
+\section{Projective Singer cycle construction with $\chi=\omega=67$}
+Let $G$ have vertex set $\F_{67}^3$, where two vertices are adjacent iff their difference is a non-zero multiple of one of $31$ projective points $\Delta\subset\mathrm{PG}(2,67)$ (\id{Projective}, \id{Singer67.graph}). Consider the projective linear Singer map $T(x,y,z)=(2z,x,y+2z)$ generating all $67^2+67+1=4557$ projective directions cyclically from $(1,0,0)$. Selecting every $147$-th projective point yields a $31$-element set $\Delta$ (degree $d=31\cdot 66 = 2046$ on $300{,}763$ vertices).
+
+Two-step non-zero differences are precisely non-zero points lying on secants joining pairs in $\Delta$. Kernel verification over all $4557$ directions confirms that secants cover $4526$ directions and omit exactly the $31$ directions $T^{98}\Delta$, with orthogonality witnesses excluding every omitted direction from the span of every pair in $\Delta$. Applying $T^{-98}$ therefore gives a linear bijection mapping pairs at distance $\ge 3$ bijectively onto edges (\id{squco_of_secants}, \id{Singer67.is_squco}). Every chosen direction contains a $67$-clique line (\id{Singer67.has_clique_67}), while every representative in $\Delta$ has non-zero first coordinate, making first-coordinate projection a proper $67$-coloring:
+
+\begin{theorem}[\id{Singer67.is_squco}, \id{Singer67.has_clique_67}, \id{Singer67.colors_at_least_67}, \id{Singer67.colorable_67}]
+The $300{,}763$-vertex graph \id{Singer67.graph} is square-complementary and satisfies $\chi(G)=\omega(G)=67$. Consequently, any uniform chromatic upper bound over all squco graphs is at least $67$.
+\end{theorem}
+
+This criterion extends conditionally to larger primes: any subset $\Delta\subset\mathrm{PG}(2,p)$ avoiding a line at infinity whose secants omit precisely a projective image of $\Delta$ yields a squco graph with $\chi=\omega=p$.
+
+\section{Cyclotomic additive Cayley witnesses}
+For prime fields $\F_q$ with a multiplicative subgroup $H\le\F_q^\times$ containing $-1$, connecting differences in $H$ yields an additive Cayley graph that is squco iff $(H\cup\{0\})+(H\cup\{0\})$ omits exactly one $H$-coset $rH$. Using orbit-invariant Gram certificates verified by exact integer dot products (\id{Counting.gram_color_obstruction}), Lean certifies three additional families:
+\begin{center}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Graph / group & $n$ & $\omega$ & $\alpha\le$ & $\chi\ge$ & Main declarations \\
+\midrule
+$\F_{17}^2$ norm $\pm 1$ & $289$ & $4$ & $53$ & $6$ & \id{Plane17.plane_is_squco}, \id{plane_not_5_colorable} \\
+$C_{257}$, index $8$ & $257$ & $5$ & $42$ & $7$ & \id{Cyclic257.c257_is_squco}, \id{c257_not_6_colorable}, \id{blowups_not_6_colorable} \\
+$C_{1009}$, index $14$ & $1009$ & $\ge 2$ & $113$ & $9$ & \id{Cyclic1009.c1009_is_squco}, \id{c1009_not_8_colorable} \\
+$C_{8353}$, index $36$ & $8353$ & $\ge 2$ & $616$ & $14$ & \id{Cyclic8353.c8353_is_squco}, \id{c8353_not_13_colorable} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Together with $C_{41}(4,5,8,10)$ ($\chi=4,\omega=3$, \id{c41_is_squco}), the $257r$ and $1009r$ blowups provide arbitrary multiples of $257$ and $1009$ requiring at least $7$ and $9$ colors respectively.
+
+\section{Spectral chromatic lower bounds and algebraic obstructions}
+\begin{theorem}[\id{DesignSpectrum.cosetUnion_coloring_bound}, \id{DesignSpectrum.subgroup_coloring_bound}]
+Let $H\le\F_q^\times$ have order $h$ and let $G$ be the additive Cayley graph on $\F_q$ whose inverse-closed connection set $S$ is a union of $m$ cosets of $H$, with $d=|S|$. Every proper $k$-coloring satisfies
+\[
+ d^2 \le (k-1)^2 m(q-d).
+\]
+In particular, for a single coset ($m=1$), $\chi(G) \ge 1 + d/\sqrt{q-d}$.
+\end{theorem}
+The Lean proof evaluates the second moment $\sum_{t,b}\big(\sum_{s\in S} v(b+ts)\big)^2 = qd\sum_b v(b)^2$ for zero-sum integer vectors $v$, yielding $\|Av\|^2 \le m(q-d)\|v\|^2$ and hence an integer Hoffman-type coloring bound (\id{coloring_energy_bound}). Thus any infinite family of single-coset squco Cayley graphs with $d/\sqrt{q-d}\to\infty$ would answer Question~30 negatively.
+
+Conversely, fixed-index subgroups cannot yield such families over large finite fields, nor can binary single cosets at any index:
+\begin{theorem}[\id{no_squco_above_quartic}, \id{binary_subgroup_obstruction}, \id{binary_coset_obstruction}]
+Let $H\le\F_q^\times$ have index $e$ and size $d\ge 2$. Whenever $q > e^4$, every element of $\F_q$ is a difference of two elements of $H$ (\id{fixedIndex_difference_cover}); hence any graph on $\F_q$ containing all translates of a single coset $cH$ has diameter at most $2$ and cannot be squco (\id{obstruction_of_full_two_ball}). Furthermore, over any field of characteristic two ($\F_{2^r}$) and any index, no additive Cayley graph generated by a single multiplicative coset is squco under any vertex permutation.
+\end{theorem}
+In characteristic two, the Frobenius map $z\mapsto z^2$ preserves addition and permutes $H$; any far vertex $z$ produces $h$ far vertices in $zH$ plus $z^2 \notin zH$ (since $z^2\in zH$ would force $z\in H$), creating at least $h+1$ far vertices and breaking bijection onto the $h$ neighbors of $0$.
+
+Finally, two general structural barriers constrain arbitrary squco constructions:
+\begin{itemize}
+\item \textbf{Pair-cover volume bounds (\id{PairCover}).} If $k$ vertex maps cover every distinct vertex pair by an edge image, then $n(d+1)^k \le n^k$ (\id{pairCover_order}), giving $n \le k^k$ when the maps are bijections (\id{regular_pairCover_order}).
+\item \textbf{Equi-fiber rigidity (\id{FiberRigidity}).} Any surjective homomorphism $G\to H$ onto a squco graph $H$ on at least $2$ vertices whose fibers have uniform size forces complete bipartite graphs above every base edge and $\chi(G)=\chi(H)$ (\id{lifted_fiber_rigidity}, \id{uniform_fiber_rigidity}).
+\end{itemize}
+
+\section{Lean 4 formalization}
+The standalone library \id{SqucoChromatic} compiles under \id{leanprover/lean4:v4.36.0} with \id{Std} only across eleven modules (\id{Base}, \id{Core}, \id{CoverBounds}, \id{DesignSpectrum}, \id{BinarySubgroups}, \id{PairCover}, \id{FiberRigidity}, \id{ProjectiveConstruction}, \id{Singer67}, \id{Cyclic1009}, \id{Cyclic8353}), containing zero \id{sorry}, \id{axiom}, \id{unsafe}, or \id{native_decide} tokens. Audited theorems depend solely on \id{propext}, \id{Classical.choice}, and \id{Quot.sound}. Manuscript preparation was AI-assisted.
+
+\begin{thebibliography}{9}
+\bibitem{bbd} Barbados Graph Theory Workshop 2024.
+\href{https://people.maths.ox.ac.uk/nguyent/2024bbd.pdf}{Open Problem Collection}, Problem 30.
+\bibitem{mppv} M. Milani\v{c}, J. Pedersen, D. Pellicer and G. Verret.
+\href{https://xamanek.izt.uam.mx/map/papers/newsquco14z.pdf}{Graphs whose complement and square are isomorphic} (2014 / 2021 revision).
+\bibitem{sma} C. Small.
+\href{https://doi.org/10.1090/S0002-9939-1977-0485801-3}{Sums of powers in large finite fields}.
+\emph{Proc. Amer. Math. Soc.} \textbf{65} (1977), 35--36.
+\end{thebibliography}
+\end{document}
